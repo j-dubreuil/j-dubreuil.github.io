@@ -1,6 +1,7 @@
 {
   "user": "j-dubreuil",
   "titre": "Mes applications",
+  "ignorer": [],
   "categories": [
     { "topic": "sante", "titre": "Santé", "description": "" },
     { "topic": "outils-gestion-entreprise", "titre": "Outils gestion entreprise", "description": "Outils utiles à la gestion d’une EI, auto-entreprise, SAS, etc." },

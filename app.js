@@ -1,8 +1,10 @@
-// Portail : lit categories.json et la liste des dépôts publics (API GitHub,
-// sans jeton), puis affiche ceux qui ont une page publiée, classés par topic.
+// Portail : lit la liste des dépôts publics (API GitHub, sans jeton) et
+// affiche ceux qui ont une page publiée. Chaque topic trouvé sur ces dépôts
+// devient une catégorie. categories.json sert seulement à donner un nom,
+// une description ou un ordre à un topic, ou à en ignorer.
 // Accueil : index.html — catégorie : index.html?c=<topic>
 (function () {
-  const CACHE_KEY = "portail-repos-v2";
+  const CACHE_KEY = "portail-repos-v3";
   const CACHE_MS = 10 * 60 * 1000; // 10 min, pour ménager la limite de 60 appels/h
   let cfg;
 
@@ -22,6 +24,26 @@
     if (!r.ok) throw new Error("categories.json introuvable");
     cfg = await r.json();
     cfg.categories = cfg.categories || [];
+    cfg.ignorer = (cfg.ignorer || []).map(t => t.toLowerCase());
+  }
+
+  // Nom par défaut d'un topic : "outils-dev-it" -> "Outils dev it"
+  function nomTopic(t) {
+    const s = t.replace(/[-_]+/g, " ");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // Catégories = topics présents sur les dépôts, dans l'ordre de categories.json
+  // puis par ordre alphabétique
+  function categoriesDe(depots) {
+    const presents = new Set();
+    depots.forEach(d => d.topics.forEach(t => { if (!cfg.ignorer.includes(t)) presents.add(t); }));
+    const connues = cfg.categories.filter(c => presents.has(c.topic));
+    const autres = [...presents]
+      .filter(t => !cfg.categories.some(c => c.topic === t))
+      .map(t => ({ topic: t, titre: nomTopic(t), description: "" }))
+      .sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+    return connues.concat(autres);
   }
 
   async function chargerDepots() {
@@ -80,15 +102,16 @@
   async function accueil(el) {
     entete(cfg.titre, "Toutes mes pages GitHub, classées par thème.", false);
     const depots = await chargerDepots();
-    let html = `<ul class="grille">` + cfg.categories.map(c => {
+    const cats = categoriesDe(depots);
+    let html = cats.length ? `<ul class="grille">` + cats.map(c => {
       const n = depots.filter(d => dans(d, c)).length;
       return `<li><a class="tuile" href="?c=${encodeURIComponent(c.topic)}">
         <span class="nom">${esc(c.titre)}</span>
         ${c.description ? `<span class="desc">${esc(c.description)}</span>` : ""}
         <span class="compte">${n} page${n > 1 ? "s" : ""}</span>
       </a></li>`;
-    }).join("") + `</ul>`;
-    const autres = depots.filter(d => !cfg.categories.some(c => dans(d, c)));
+    }).join("") + `</ul>` : "";
+    const autres = depots.filter(d => !cats.some(c => dans(d, c)));
     if (autres.length) {
       html += `<h2>Sans catégorie</h2><ul class="liste">${autres.map(carte).join("")}</ul>`;
     }
@@ -96,10 +119,11 @@
   }
 
   async function categorie(el, topic) {
-    const c = cfg.categories.find(x => x.topic === topic);
-    if (!c) { entete("Catégorie inconnue", "", true); el.innerHTML = ""; return; }
+    const depots = await chargerDepots();
+    const c = categoriesDe(depots).find(x => x.topic === topic);
+    if (!c) { entete("Catégorie vide", "", true); el.innerHTML = `<p class="vide">Aucune page n'a le topic <code>${esc(topic)}</code>.</p>`; return; }
     entete(c.titre, c.description || "", true);
-    const liste = (await chargerDepots()).filter(d => dans(d, c));
+    const liste = depots.filter(d => dans(d, c));
     el.innerHTML = liste.length
       ? `<ul class="liste">${liste.map(carte).join("")}</ul>`
       : `<p class="vide">Aucune page pour l'instant. Ajoute le topic <code>${esc(c.topic)}</code> à un dépôt qui a une GitHub Page.</p>`;
