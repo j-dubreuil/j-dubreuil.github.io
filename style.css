@@ -38,3 +38,4 @@ ul { list-style: none; padding: 0; margin: 0; }
 .erreur { color: #c0392b; }
 code { background: var(--bord); padding: 1px 6px; border-radius: 4px; }
 [hidden] { display: none !important; }
+.note { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--bord); font-size: 13px; color: var(--doux); }
