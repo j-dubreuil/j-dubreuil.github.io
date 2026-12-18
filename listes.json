@@ -1,0 +1,7 @@
+{
+  "user": "j-dubreuil",
+  "categories": [
+    { "titre": "Santé", "slug": "sante", "description": "", "depots": [] },
+    { "titre": "Applis by Claude", "slug": "applis-by-claude", "description": "", "depots": [] }
+  ]
+}

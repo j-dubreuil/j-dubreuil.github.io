@@ -28,7 +28,8 @@ ul { list-style: none; padding: 0; margin: 0; }
 .liste { display: flex; flex-direction: column; gap: 10px; }
 .carte { display: flex; align-items: center; }
 .carte .lien { flex: 1; display: flex; flex-direction: column; padding: 14px 18px; text-decoration: none; color: inherit; }
-.nom { font-weight: 600; text-transform: capitalize; }
+.nom { font-weight: 600; }
+.carte .nom { text-transform: capitalize; }
 .desc { color: var(--doux); font-size: 14px; }
 .compte { margin-top: auto; padding-top: 8px; font-size: 13px; color: var(--accent); }
 .source { padding: 0 18px; font-size: 13px; color: var(--doux); text-decoration: none; }
