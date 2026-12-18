@@ -63,6 +63,7 @@ async function toutesLesListes() {
   }));
 }
 
+const VERSION = "202612182219"; // à changer quand app.js ou style.css changent
 const RESERVES = new Set(["scripts", ".github", "app.js", "style.css", "index.html", "listes.json"]);
 
 const gabarit = (slug) => `<!DOCTYPE html>
@@ -71,8 +72,8 @@ const gabarit = (slug) => `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes applications</title>
-  <link rel="stylesheet" href="../style.css">
-  <script src="../app.js"></script>
+  <link rel="stylesheet" href="../style.css?v=${VERSION}">
+  <script src="../app.js?v=${VERSION}"></script>
 </head>
 <body data-categorie="${slug}">
   <main>
