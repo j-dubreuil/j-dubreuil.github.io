@@ -1,0 +1,38 @@
+:root {
+  --fond: #f6f7f9; --carte: #fff; --texte: #1c2330; --doux: #5b6576;
+  --accent: #2457d6; --bord: #e2e6ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #0f1318; --carte: #181e26; --texte: #e6e9ee; --doux: #9aa4b2; --accent: #7aa2ff; --bord: #2a323d; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fond); color: var(--texte);
+}
+main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+header { margin-bottom: 28px; }
+.retour { color: var(--doux); text-decoration: none; font-size: 14px; }
+.retour:hover { color: var(--accent); }
+h1 { margin: 8px 0 4px; font-size: 28px; }
+h2 { margin: 36px 0 12px; font-size: 18px; color: var(--doux); }
+#sous-titre { margin: 0; color: var(--doux); }
+ul { list-style: none; padding: 0; margin: 0; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.tuile, .carte {
+  background: var(--carte); border: 1px solid var(--bord); border-radius: 12px;
+  transition: border-color .15s, transform .15s;
+}
+.tuile { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; height: 100%; }
+.tuile:hover, .carte:hover { border-color: var(--accent); transform: translateY(-1px); }
+.liste { display: flex; flex-direction: column; gap: 10px; }
+.carte { display: flex; align-items: center; }
+.carte .lien { flex: 1; display: flex; flex-direction: column; padding: 14px 18px; text-decoration: none; color: inherit; }
+.nom { font-weight: 600; text-transform: capitalize; }
+.desc { color: var(--doux); font-size: 14px; }
+.compte { margin-top: auto; padding-top: 8px; font-size: 13px; color: var(--accent); }
+.source { padding: 0 18px; font-size: 13px; color: var(--doux); text-decoration: none; }
+.source:hover { color: var(--accent); }
+.vide, .erreur, .chargement { color: var(--doux); }
+.erreur { color: #c0392b; }
+code { background: var(--bord); padding: 1px 6px; border-radius: 4px; }
