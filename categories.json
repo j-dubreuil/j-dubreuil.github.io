@@ -1,0 +1,12 @@
+{
+  "user": "j-dubreuil",
+  "titre": "Mes applications",
+  "categories": [
+    { "topic": "sante", "titre": "Santé", "description": "" },
+    { "topic": "outils-gestion-entreprise", "titre": "Outils gestion entreprise", "description": "Outils utiles à la gestion d’une EI, auto-entreprise, SAS, etc." },
+    { "topic": "outils-dev-et-it", "titre": "Outils dev et IT", "description": "" },
+    { "topic": "applis-a-deployer", "titre": "Applis à déployer", "description": "" },
+    { "topic": "portfolio-jd", "titre": "Portfolio JD", "description": "Ma vitrine" },
+    { "topic": "abap", "titre": "ABAP", "description": "" }
+  ]
+}

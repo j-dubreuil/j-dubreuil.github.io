@@ -37,3 +37,4 @@ ul { list-style: none; padding: 0; margin: 0; }
 .vide, .erreur, .chargement { color: var(--doux); }
 .erreur { color: #c0392b; }
 code { background: var(--bord); padding: 1px 6px; border-radius: 4px; }
+[hidden] { display: none !important; }

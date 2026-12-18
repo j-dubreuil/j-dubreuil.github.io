@@ -1,12 +1,10 @@
-// Récupère les dépôts publics via l'API GitHub (sans jeton) et affiche
-// ceux qui ont une page publiée, regroupés par topic.
-// Les catégories viennent de listes.json, généré par une GitHub Action
-// à partir des listes d'étoiles. Un dépôt est aussi classé dans une catégorie
-// s'il porte un topic égal au slug de la catégorie.
+// Portail : lit categories.json et la liste des dépôts publics (API GitHub,
+// sans jeton), puis affiche ceux qui ont une page publiée, classés par topic.
+// Accueil : index.html — catégorie : index.html?c=<topic>
 (function () {
-  let cfg = { user: "j-dubreuil", titre: "Mes applications", categories: [] };
-  const CACHE_KEY = "portail-repos-v1";
+  const CACHE_KEY = "portail-repos-v2";
   const CACHE_MS = 10 * 60 * 1000; // 10 min, pour ménager la limite de 60 appels/h
+  let cfg;
 
   function lireCache() {
     try {
@@ -20,15 +18,10 @@
   }
 
   async function chargerConfig() {
-    const base = document.body.dataset.categorie ? "../" : "./";
-    const r = await fetch(base + "listes.json", { cache: "no-cache" });
-    if (!r.ok) throw new Error("listes.json introuvable");
-    const j = await r.json();
-    cfg = Object.assign(cfg, j);
-  }
-
-  function dans(d, c) {
-    return (c.depots || []).includes(d.complet) || d.topics.includes(c.slug);
+    const r = await fetch("categories.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error("categories.json introuvable");
+    cfg = await r.json();
+    cfg.categories = cfg.categories || [];
   }
 
   async function chargerDepots() {
@@ -51,21 +44,21 @@
       .filter(d => d.has_pages || d.homepage)
       .map(d => ({
         nom: d.name,
-        complet: d.full_name.toLowerCase(),
         description: d.description || "",
         topics: d.topics || [],
         url: d.homepage || `https://${cfg.user}.github.io/${d.name}/`,
-        depot: d.html_url,
-        maj: d.pushed_at
+        depot: d.html_url
       }));
     ecrireCache(depots);
     return depots;
   }
 
+  const dans = (d, c) => d.topics.includes(c.topic);
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
-  function joli(nom) { return nom.replace(/[-_]+/g, " "); }
+  const joli = nom => nom.replace(/[-_]+/g, " ");
 
   function carte(d) {
     return `<li class="carte">
@@ -77,12 +70,19 @@
     </li>`;
   }
 
-  // Page d'accueil : une tuile par catégorie
+  function entete(titre, sousTitre, retour) {
+    document.title = retour ? `${titre} · ${cfg.titre}` : cfg.titre;
+    document.getElementById("retour").hidden = !retour;
+    document.getElementById("titre").textContent = titre;
+    document.getElementById("sous-titre").textContent = sousTitre;
+  }
+
   async function accueil(el) {
+    entete(cfg.titre, "Toutes mes pages GitHub, classées par thème.", false);
     const depots = await chargerDepots();
     let html = `<ul class="grille">` + cfg.categories.map(c => {
       const n = depots.filter(d => dans(d, c)).length;
-      return `<li><a class="tuile" href="${esc(c.slug)}/">
+      return `<li><a class="tuile" href="?c=${encodeURIComponent(c.topic)}">
         <span class="nom">${esc(c.titre)}</span>
         ${c.description ? `<span class="desc">${esc(c.description)}</span>` : ""}
         <span class="compte">${n} page${n > 1 ? "s" : ""}</span>
@@ -95,24 +95,27 @@
     el.innerHTML = html;
   }
 
-  // Page de catégorie
-  async function categorie(el, slug) {
-    const c = cfg.categories.find(x => x.slug === slug);
-    if (!c) { el.innerHTML = "<p>Catégorie inconnue.</p>"; return; }
-    document.title = `${c.titre} · ${cfg.titre}`;
-    document.getElementById("titre").textContent = c.titre;
-    document.getElementById("sous-titre").textContent = c.description;
+  async function categorie(el, topic) {
+    const c = cfg.categories.find(x => x.topic === topic);
+    if (!c) { entete("Catégorie inconnue", "", true); el.innerHTML = ""; return; }
+    entete(c.titre, c.description || "", true);
     const liste = (await chargerDepots()).filter(d => dans(d, c));
     el.innerHTML = liste.length
       ? `<ul class="liste">${liste.map(carte).join("")}</ul>`
-      : `<p class="vide">Aucune page pour l'instant. Ajoute une étoile à un dépôt qui a une GitHub Page et range-le dans la liste « ${esc(c.titre)} ».</p>`;
+      : `<p class="vide">Aucune page pour l'instant. Ajoute le topic <code>${esc(c.topic)}</code> à un dépôt qui a une GitHub Page.</p>`;
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  async function afficher() {
     const el = document.getElementById("contenu");
-    const slug = document.body.dataset.categorie;
-    chargerConfig().then(() => slug ? categorie(el, slug) : accueil(el)).catch(e => {
+    el.innerHTML = `<p class="chargement">Chargement…</p>`;
+    const topic = new URLSearchParams(location.search).get("c");
+    try {
+      if (!cfg) await chargerConfig();
+      await (topic ? categorie(el, topic) : accueil(el));
+    } catch (e) {
       el.innerHTML = `<p class="erreur">${esc(e.message)}</p>`;
-    });
-  });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", afficher);
 })();
