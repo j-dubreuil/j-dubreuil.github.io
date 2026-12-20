@@ -6,6 +6,7 @@
     { "topic": "sante", "titre": "Santé", "description": "" },
     { "topic": "outils-gestion-entreprise", "titre": "Outils gestion entreprise", "description": "Outils utiles à la gestion d’une EI, auto-entreprise, SAS, etc." },
     { "topic": "outils-dev-it", "titre": "Outils dev et IT", "description": "" },
+    { "topic": "citoyennete", "titre": "Citoyenneté", "description": "Outils pour s’informer sur la vie publique" },
     { "topic": "applis-a-diffuser", "titre": "Applis à diffuser", "description": "" },
     { "topic": "mon-portfolio", "titre": "Portfolio JD", "description": "Ma vitrine" },
     { "topic": "abap", "titre": "ABAP", "description": "" }
