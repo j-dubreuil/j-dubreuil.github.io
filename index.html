@@ -4,17 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes applications</title>
+  <meta name="theme-color" content="#1c46c9">
   <meta name="description" content="Toutes les applications web de J. Dubreuil, classées par thème.">
-  <link rel="stylesheet" href="style.css?v=202612201200">
-  <script src="app.js?v=202612201200"></script>
+  <link rel="stylesheet" href="style.css?v=202612201700">
+  <script src="app.js?v=202612201700"></script>
 </head>
 <body>
-  <main>
-    <header>
+  <header class="bandeau">
+    <div class="cadre">
       <a class="retour" id="retour" href="./" hidden>← Toutes les catégories</a>
       <h1 id="titre">Mes applications</h1>
       <p id="sous-titre"></p>
-    </header>
+    </div>
+  </header>
+  <main class="cadre">
     <div id="contenu"><p class="chargement">Chargement…</p></div>
     <footer class="note">Seuls les dépôts publics qui ont une page web publiée (GitHub Pages ou adresse dans le champ « Website » du dépôt) apparaissent ici. Les autres, comme les applis mobiles sans page, ne sont pas affichés même s’ils ont un topic.</footer>
   </main>
