@@ -88,7 +88,7 @@
         <span class="nom">${esc(joli(d.nom))}</span>
         ${d.description ? `<span class="desc">${esc(d.description)}</span>` : ""}
       </a>
-      <a class="source" href="${esc(d.depot)}" title="Voir le dépôt">code</a>
+      <a class="source" href="${esc(d.depot)}" aria-label="Code source de ${esc(joli(d.nom))}">code</a>
     </li>`;
   }
 
